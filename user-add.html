@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>新增用户</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="css/bootstrap.min.css" />
+<link rel="stylesheet" href="css/bootstrap-responsive.min.css" />
+<link rel="stylesheet" href="css/colorpicker.css" />
+<link rel="stylesheet" href="css/datepicker.css" />
+<link rel="stylesheet" href="css/uniform.css" />
+<link rel="stylesheet" href="css/select2.css" />
+<link rel="stylesheet" href="css/matrix-style2.css" />
+<link rel="stylesheet" href="css/matrix-media.css" />
+<link rel="stylesheet" href="css/bootstrap-wysihtml5.css" />
+<link href="font-awesome/css/font-awesome.css" rel="stylesheet" />
+<link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,800' rel='stylesheet' type='text/css'>
+</head>
+<body>
+
+<div id="content">
+  <div id="content-header">
+      <h1>新增用户</h1>
+  </div>
+<div class="container-fluid">
+  <div class="row-fluid">
+    <div class="span6">
+      <div class="widget-box">
+        <div class="widget-title"> <span class="icon"> <i class="icon-align-justify"></i> </span>
+          <h5>用户信息</h5>
+        </div>
+        <div class="widget-content nopadding">
+          <form id="user-form" class="form-horizontal">
+            <div class="control-group">
+              <label class="control-label">用户名 :</label>
+              <div class="controls">
+                <input type="text" id="user-username" class="span11" placeholder="用户名" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">姓名 :</label>
+              <div class="controls">
+                <input type="text" id="user-name" class="span11" placeholder="姓名" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">邮箱 :</label>
+              <div class="controls">
+                <input type="email" id="user-email" class="span11" placeholder="邮箱" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">密码 :</label>
+              <div class="controls">
+                <input type="password" id="user-password" class="span11" placeholder="密码" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">所属班级 :</label>
+              <div class="controls">
+                <select id="user-class" class="span11" required>
+                  <!-- 班级选项将通过JavaScript动态生成 -->
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-success">保存</button>
+              <a href="user.html" class="btn btn-default">取消</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="js/jquery.min.js"></script>
+<script src="js/jquery.ui.custom.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/jquery.uniform.js"></script>
+<script src="js/select2.min.js"></script>
+<script src="js/matrix.js"></script>
+
+<script type="text/javascript">
+// 从localStorage获取用户数据
+function getUsers() {
+    var users = localStorage.getItem('users');
+    return users ? JSON.parse(users) : [];
+}
+
+// 从localStorage获取班级数据
+function getClasses() {
+    var classes = localStorage.getItem('classes');
+    return classes ? JSON.parse(classes) : [];
+}
+
+// 保存用户数据到localStorage
+function saveUser(user) {
+    var users = getUsers();
+    // 生成新的用户ID
+    var newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+    user.id = newId;
+    user.createdAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    users.push(user);
+    localStorage.setItem('users', JSON.stringify(users));
+}
+
+// 渲染班级下拉菜单
+function renderClassDropdown() {
+    var classes = getClasses();
+    var classDropdown = document.getElementById('user-class');
+    
+    // 如果没有班级，添加一个提示选项
+    if (classes.length === 0) {
+        var option = document.createElement('option');
+        option.value = '';
+        option.textContent = '请先创建班级';
+        option.disabled = true;
+        classDropdown.appendChild(option);
+        return;
+    }
+    
+    // 添加班级选项
+    classes.forEach(function(cls) {
+        var option = document.createElement('option');
+        option.value = cls.id;
+        option.textContent = cls.name;
+        classDropdown.appendChild(option);
+    });
+}
+
+// 表单提交事件
+document.getElementById('user-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var username = document.getElementById('user-username').value;
+    var name = document.getElementById('user-name').value;
+    var email = document.getElementById('user-email').value;
+    var password = document.getElementById('user-password').value;
+    var classId = parseInt(document.getElementById('user-class').value);
+    
+    var newUser = {
+        username: username,
+        name: name,
+        email: email,
+        password: password,
+        classId: classId
+    };
+    
+    saveUser(newUser);
+    // 跳转到用户列表页面
+    window.location.href = 'user.html';
+});
+
+// 页面加载时渲染班级下拉菜单
+document.addEventListener('DOMContentLoaded', function() {
+    renderClassDropdown();
+});
+</script>
+</body>
+</html>
