@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>用户管理</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="css/bootstrap.min.css" />
+<link rel="stylesheet" href="css/bootstrap-responsive.min.css" />
+<link rel="stylesheet" href="css/uniform.css" />
+<link rel="stylesheet" href="css/select2.css" />
+<link rel="stylesheet" href="css/matrix-style2.css" />
+<link rel="stylesheet" href="css/matrix-media.css" />
+<link href="font-awesome/css/font-awesome.css" rel="stylesheet" />
+<link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,800' rel='stylesheet' type='text/css'>
+</head>
+<body>
+
+<div id="content">
+  <div id="content-header">
+      <h1>用户管理</h1>
+  </div>
+  <div class="container-fluid">
+    <div class="row-fluid">
+      <div class="span12">
+        <div class="widget-box">
+          <div class="widget-title"> <span class="icon"> <i class="icon-th"></i> </span>
+            <h5>用户列表</h5>
+          </div>
+          <div class="widget-content nopadding">
+            <table class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>用户ID</th>
+                  <th>用户名</th>
+                  <th>姓名</th>
+                  <th>邮箱</th>
+                  <th>所属班级</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="user-list">
+                <!-- 用户数据将通过JavaScript动态生成 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/jquery.min.js"></script>
+<script src="js/jquery.ui.custom.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/jquery.uniform.js"></script>
+<script src="js/select2.min.js"></script>
+<script src="js/matrix.js"></script>
+<script src="js/matrix.tables.js"></script>
+
+<script type="text/javascript">
+// 从localStorage获取用户数据
+function getUsers() {
+    var users = localStorage.getItem('users');
+    return users ? JSON.parse(users) : [];
+}
+
+// 从localStorage获取班级数据
+function getClasses() {
+    var classes = localStorage.getItem('classes');
+    return classes ? JSON.parse(classes) : [];
+}
+
+// 根据班级ID获取班级名称
+function getClassNameById(classId) {
+    var classes = getClasses();
+    var cls = classes.find(function(c) {
+        return c.id === classId;
+    });
+    return cls ? cls.name : '未分配班级';
+}
+
+// 渲染用户列表
+function renderUserList() {
+    var users = getUsers();
+    var userList = document.getElementById('user-list');
+    userList.innerHTML = '';
+    
+    users.forEach(function(user) {
+        var row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${user.id}</td>
+            <td>${user.username}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${getClassNameById(user.classId)}</td>
+            <td>${user.createdAt}</td>
+            <td>
+                <a href="user-edit.html?id=${user.id}" class="btn btn-primary btn-mini">编辑</a>
+                <button class="btn btn-danger btn-mini" onclick="deleteUser(${user.id})">删除</button>
+            </td>
+        `;
+        userList.appendChild(row);
+    });
+}
+
+// 删除用户
+function deleteUser(id) {
+    if (confirm('确定要删除这个用户吗？')) {
+        var users = getUsers();
+        var updatedUsers = users.filter(function(user) {
+            return user.id !== id;
+        });
+        localStorage.setItem('users', JSON.stringify(updatedUsers));
+        renderUserList();
+    }
+}
+
+// 页面加载时渲染用户列表
+document.addEventListener('DOMContentLoaded', function() {
+    renderUserList();
+});
+</script>
+</body>
+</html>
