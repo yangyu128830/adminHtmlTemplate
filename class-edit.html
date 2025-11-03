@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>编辑班级</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="css/bootstrap.min.css" />
+<link rel="stylesheet" href="css/bootstrap-responsive.min.css" />
+<link rel="stylesheet" href="css/colorpicker.css" />
+<link rel="stylesheet" href="css/datepicker.css" />
+<link rel="stylesheet" href="css/uniform.css" />
+<link rel="stylesheet" href="css/select2.css" />
+<link rel="stylesheet" href="css/matrix-style2.css" />
+<link rel="stylesheet" href="css/matrix-media.css" />
+<link rel="stylesheet" href="css/bootstrap-wysihtml5.css" />
+<link href="font-awesome/css/font-awesome.css" rel="stylesheet" />
+<link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,800' rel='stylesheet' type='text/css'>
+</head>
+<body>
+
+<div id="content">
+  <div id="content-header">
+      <h1>编辑班级</h1>
+  </div>
+<div class="container-fluid">
+  <div class="row-fluid">
+    <div class="span6">
+      <div class="widget-box">
+        <div class="widget-title"> <span class="icon"> <i class="icon-align-justify"></i> </span>
+          <h5>班级信息</h5>
+        </div>
+        <div class="widget-content nopadding">
+          <form id="class-form" class="form-horizontal">
+            <input type="hidden" id="class-id" />
+            <div class="control-group">
+              <label class="control-label">班级名称 :</label>
+              <div class="controls">
+                <input type="text" id="class-name" class="span11" placeholder="班级名称" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">班级描述 :</label>
+              <div class="controls">
+                <textarea id="class-description" class="span11" placeholder="班级描述" rows="3" required></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-success">保存</button>
+              <a href="class.html" class="btn btn-default">取消</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="js/jquery.min.js"></script>
+<script src="js/jquery.ui.custom.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/jquery.uniform.js"></script>
+<script src="js/select2.min.js"></script>
+<script src="js/matrix.js"></script>
+
+<script type="text/javascript">
+// 根据ID从后端API获取班级
+function getClassById(id) {
+    return fetch(`http://localhost:8080/api/classes/${id}`)
+        .then(response => response.json());
+}
+
+// 更新班级数据到后端API
+function updateClass(updatedClass) {
+    return fetch(`http://localhost:8080/api/classes/${updatedClass.id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updatedClass)
+    }).then(response => response.json());
+}
+
+// 获取URL中的参数
+function getQueryParam(name) {
+    var urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name);
+}
+
+// 页面加载时填充表单数据
+document.addEventListener('DOMContentLoaded', function() {
+    var classId = parseInt(getQueryParam('id'));
+    getClassById(classId).then(function(cls) {
+        if (cls) {
+            document.getElementById('class-id').value = cls.id;
+            document.getElementById('class-name').value = cls.name;
+            document.getElementById('class-description').value = cls.description;
+        } else {
+            alert('班级不存在');
+            window.location.href = 'class.html';
+        }
+    });
+});
+
+// 表单提交事件
+document.getElementById('class-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var classId = parseInt(document.getElementById('class-id').value);
+    var className = document.getElementById('class-name').value;
+    var classDescription = document.getElementById('class-description').value;
+    
+    getClassById(classId).then(function(existingClass) {
+        var updatedClass = {
+            id: classId,
+            name: className,
+            description: classDescription,
+            createdAt: existingClass.createdAt
+        };
+        
+        updateClass(updatedClass).then(function() {
+            // 跳转到班级列表页面
+            window.location.href = 'class.html';
+        });
+    });
+});
+</script>
+</body>
+</html>

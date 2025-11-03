@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>编辑用户</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="css/bootstrap.min.css" />
+<link rel="stylesheet" href="css/bootstrap-responsive.min.css" />
+<link rel="stylesheet" href="css/colorpicker.css" />
+<link rel="stylesheet" href="css/datepicker.css" />
+<link rel="stylesheet" href="css/uniform.css" />
+<link rel="stylesheet" href="css/select2.css" />
+<link rel="stylesheet" href="css/matrix-style2.css" />
+<link rel="stylesheet" href="css/matrix-media.css" />
+<link rel="stylesheet" href="css/bootstrap-wysihtml5.css" />
+<link href="font-awesome/css/font-awesome.css" rel="stylesheet" />
+<link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,800' rel='stylesheet' type='text/css'>
+</head>
+<body>
+
+<div id="content">
+  <div id="content-header">
+      <h1>编辑用户</h1>
+  </div>
+<div class="container-fluid">
+  <div class="row-fluid">
+    <div class="span6">
+      <div class="widget-box">
+        <div class="widget-title"> <span class="icon"> <i class="icon-align-justify"></i> </span>
+          <h5>用户信息</h5>
+        </div>
+        <div class="widget-content nopadding">
+          <form id="user-form" class="form-horizontal">
+            <input type="hidden" id="user-id" />
+            <div class="control-group">
+              <label class="control-label">用户名 :</label>
+              <div class="controls">
+                <input type="text" id="user-username" class="span11" placeholder="用户名" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">姓名 :</label>
+              <div class="controls">
+                <input type="text" id="user-name" class="span11" placeholder="姓名" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">邮箱 :</label>
+              <div class="controls">
+                <input type="email" id="user-email" class="span11" placeholder="邮箱" required />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">密码 :</label>
+              <div class="controls">
+                <input type="password" id="user-password" class="span11" placeholder="密码（不修改请留空）" />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label">所属班级 :</label>
+              <div class="controls">
+                <select id="user-class" class="span11" required>
+                  <!-- 班级选项将通过JavaScript动态生成 -->
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-success">保存</button>
+              <a href="user.html" class="btn btn-default">取消</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="js/jquery.min.js"></script>
+<script src="js/jquery.ui.custom.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/jquery.uniform.js"></script>
+<script src="js/select2.min.js"></script>
+<script src="js/matrix.js"></script>
+
+<script type="text/javascript">
+// 从localStorage获取用户数据
+function getUsers() {
+    var users = localStorage.getItem('users');
+    return users ? JSON.parse(users) : [];
+}
+
+// 从localStorage获取班级数据
+function getClasses() {
+    var classes = localStorage.getItem('classes');
+    return classes ? JSON.parse(classes) : [];
+}
+
+// 根据ID获取用户
+function getUserById(id) {
+    var users = getUsers();
+    return users.find(function(user) {
+        return user.id === id;
+    });
+}
+
+// 更新用户数据
+function updateUser(updatedUser) {
+    var users = getUsers();
+    var index = users.findIndex(function(user) {
+        return user.id === updatedUser.id;
+    });
+    if (index !== -1) {
+        users[index] = updatedUser;
+        localStorage.setItem('users', JSON.stringify(users));
+    }
+}
+
+// 获取URL中的参数
+function getQueryParam(name) {
+    var urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name);
+}
+
+// 渲染班级下拉菜单
+function renderClassDropdown(selectedClassId) {
+    var classes = getClasses();
+    var classDropdown = document.getElementById('user-class');
+    
+    // 清空下拉菜单
+    classDropdown.innerHTML = '';
+    
+    // 如果没有班级，添加一个提示选项
+    if (classes.length === 0) {
+        var option = document.createElement('option');
+        option.value = '';
+        option.textContent = '请先创建班级';
+        option.disabled = true;
+        classDropdown.appendChild(option);
+        return;
+    }
+    
+    // 添加班级选项
+    classes.forEach(function(cls) {
+        var option = document.createElement('option');
+        option.value = cls.id;
+        option.textContent = cls.name;
+        if (cls.id === selectedClassId) {
+            option.selected = true;
+        }
+        classDropdown.appendChild(option);
+    });
+}
+
+// 页面加载时填充表单数据
+document.addEventListener('DOMContentLoaded', function() {
+    var userId = parseInt(getQueryParam('id'));
+    var user = getUserById(userId);
+    
+    if (user) {
+        document.getElementById('user-id').value = user.id;
+        document.getElementById('user-username').value = user.username;
+        document.getElementById('user-name').value = user.name;
+        document.getElementById('user-email').value = user.email;
+        renderClassDropdown(user.classId);
+    } else {
+        alert('用户不存在');
+        window.location.href = 'user.html';
+    }
+});
+
+// 表单提交事件
+document.getElementById('user-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var userId = parseInt(document.getElementById('user-id').value);
+    var username = document.getElementById('user-username').value;
+    var name = document.getElementById('user-name').value;
+    var email = document.getElementById('user-email').value;
+    var password = document.getElementById('user-password').value;
+    var classId = parseInt(document.getElementById('user-class').value);
+    
+    // 获取当前用户信息
+    var currentUser = getUserById(userId);
+    
+    // 只更新修改过的字段
+    var updatedUser = {
+        id: userId,
+        username: username,
+        name: name,
+        email: email,
+        classId: classId,
+        createdAt: currentUser.createdAt
+    };
+    
+    // 如果密码不为空，则更新密码
+    if (password) {
+        updatedUser.password = password;
+    } else {
+        updatedUser.password = currentUser.password;
+    }
+    
+    updateUser(updatedUser);
+    // 跳转到用户列表页面
+    window.location.href = 'user.html';
+});
+</script>
+</body>
+</html>
