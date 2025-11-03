@@ -59,21 +59,20 @@
 <script src="js/matrix.tables.js"></script>
 
 <script type="text/javascript">
-// 从localStorage获取用户数据
+// 从后端API获取用户数据
 function getUsers() {
-    var users = localStorage.getItem('users');
-    return users ? JSON.parse(users) : [];
+    return fetch('http://localhost:8080/api/users')
+        .then(response => response.json());
 }
 
-// 从localStorage获取班级数据
+// 从后端API获取班级数据
 function getClasses() {
-    var classes = localStorage.getItem('classes');
-    return classes ? JSON.parse(classes) : [];
+    return fetch('http://localhost:8080/api/classes')
+        .then(response => response.json());
 }
 
 // 根据班级ID获取班级名称
-function getClassNameById(classId) {
-    var classes = getClasses();
+function getClassNameById(classId, classes) {
     var cls = classes.find(function(c) {
         return c.id === classId;
     });
@@ -82,37 +81,37 @@ function getClassNameById(classId) {
 
 // 渲染用户列表
 function renderUserList() {
-    var users = getUsers();
-    var userList = document.getElementById('user-list');
-    userList.innerHTML = '';
-    
-    users.forEach(function(user) {
-        var row = document.createElement('tr');
-        row.innerHTML = `
-            <td>${user.id}</td>
-            <td>${user.username}</td>
-            <td>${user.name}</td>
-            <td>${user.email}</td>
-            <td>${getClassNameById(user.classId)}</td>
-            <td>${user.createdAt}</td>
-            <td>
-                <a href="user-edit.html?id=${user.id}" class="btn btn-primary btn-mini">编辑</a>
-                <button class="btn btn-danger btn-mini" onclick="deleteUser(${user.id})">删除</button>
-            </td>
-        `;
-        userList.appendChild(row);
+    Promise.all([getUsers(), getClasses()]).then(function([users, classes]) {
+        var userList = document.getElementById('user-list');
+        userList.innerHTML = '';
+        
+        users.forEach(function(user) {
+            var row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${user.id}</td>
+                <td>${user.username}</td>
+                <td>${user.name}</td>
+                <td>${user.email}</td>
+                <td>${getClassNameById(user.classId, classes)}</td>
+                <td>${user.createdAt}</td>
+                <td>
+                    <a href="user-edit.html?id=${user.id}" class="btn btn-primary btn-mini">编辑</a>
+                    <button class="btn btn-danger btn-mini" onclick="deleteUser(${user.id})">删除</button>
+                </td>
+            `;
+            userList.appendChild(row);
+        });
     });
 }
 
 // 删除用户
 function deleteUser(id) {
     if (confirm('确定要删除这个用户吗？')) {
-        var users = getUsers();
-        var updatedUsers = users.filter(function(user) {
-            return user.id !== id;
+        fetch(`http://localhost:8080/api/users/${id}`, {
+            method: 'DELETE'
+        }).then(function() {
+            renderUserList();
         });
-        localStorage.setItem('users', JSON.stringify(updatedUsers));
-        renderUserList();
     }
 }
 

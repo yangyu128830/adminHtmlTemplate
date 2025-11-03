@@ -64,30 +64,21 @@
 <script src="js/matrix.js"></script>
 
 <script type="text/javascript">
-// 从localStorage获取班级数据
-function getClasses() {
-    var classes = localStorage.getItem('classes');
-    return classes ? JSON.parse(classes) : [];
-}
-
-// 根据ID获取班级
+// 根据ID从后端API获取班级
 function getClassById(id) {
-    var classes = getClasses();
-    return classes.find(function(cls) {
-        return cls.id === id;
-    });
+    return fetch(`http://localhost:8080/api/classes/${id}`)
+        .then(response => response.json());
 }
 
-// 更新班级数据
+// 更新班级数据到后端API
 function updateClass(updatedClass) {
-    var classes = getClasses();
-    var index = classes.findIndex(function(cls) {
-        return cls.id === updatedClass.id;
-    });
-    if (index !== -1) {
-        classes[index] = updatedClass;
-        localStorage.setItem('classes', JSON.stringify(classes));
-    }
+    return fetch(`http://localhost:8080/api/classes/${updatedClass.id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updatedClass)
+    }).then(response => response.json());
 }
 
 // 获取URL中的参数
@@ -99,16 +90,16 @@ function getQueryParam(name) {
 // 页面加载时填充表单数据
 document.addEventListener('DOMContentLoaded', function() {
     var classId = parseInt(getQueryParam('id'));
-    var cls = getClassById(classId);
-    
-    if (cls) {
-        document.getElementById('class-id').value = cls.id;
-        document.getElementById('class-name').value = cls.name;
-        document.getElementById('class-description').value = cls.description;
-    } else {
-        alert('班级不存在');
-        window.location.href = 'class.html';
-    }
+    getClassById(classId).then(function(cls) {
+        if (cls) {
+            document.getElementById('class-id').value = cls.id;
+            document.getElementById('class-name').value = cls.name;
+            document.getElementById('class-description').value = cls.description;
+        } else {
+            alert('班级不存在');
+            window.location.href = 'class.html';
+        }
+    });
 });
 
 // 表单提交事件
@@ -119,16 +110,19 @@ document.getElementById('class-form').addEventListener('submit', function(e) {
     var className = document.getElementById('class-name').value;
     var classDescription = document.getElementById('class-description').value;
     
-    var updatedClass = {
-        id: classId,
-        name: className,
-        description: classDescription,
-        createdAt: getClassById(classId).createdAt
-    };
-    
-    updateClass(updatedClass);
-    // 跳转到班级列表页面
-    window.location.href = 'class.html';
+    getClassById(classId).then(function(existingClass) {
+        var updatedClass = {
+            id: classId,
+            name: className,
+            description: classDescription,
+            createdAt: existingClass.createdAt
+        };
+        
+        updateClass(updatedClass).then(function() {
+            // 跳转到班级列表页面
+            window.location.href = 'class.html';
+        });
+    });
 });
 </script>
 </body>

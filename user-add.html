@@ -83,50 +83,51 @@
 <script src="js/matrix.js"></script>
 
 <script type="text/javascript">
-// 从localStorage获取用户数据
+// 从后端API获取用户数据
 function getUsers() {
-    var users = localStorage.getItem('users');
-    return users ? JSON.parse(users) : [];
+    return fetch('http://localhost:8080/api/users')
+        .then(response => response.json());
 }
 
-// 从localStorage获取班级数据
+// 从后端API获取班级数据
 function getClasses() {
-    var classes = localStorage.getItem('classes');
-    return classes ? JSON.parse(classes) : [];
+    return fetch('http://localhost:8080/api/classes')
+        .then(response => response.json());
 }
 
-// 保存用户数据到localStorage
+// 保存用户数据到后端API
 function saveUser(user) {
-    var users = getUsers();
-    // 生成新的用户ID
-    var newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
-    user.id = newId;
-    user.createdAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    users.push(user);
-    localStorage.setItem('users', JSON.stringify(users));
+    return fetch('http://localhost:8080/api/users', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(user)
+    }).then(response => response.json());
 }
 
 // 渲染班级下拉菜单
 function renderClassDropdown() {
-    var classes = getClasses();
-    var classDropdown = document.getElementById('user-class');
-    
-    // 如果没有班级，添加一个提示选项
-    if (classes.length === 0) {
-        var option = document.createElement('option');
-        option.value = '';
-        option.textContent = '请先创建班级';
-        option.disabled = true;
-        classDropdown.appendChild(option);
-        return;
-    }
-    
-    // 添加班级选项
-    classes.forEach(function(cls) {
-        var option = document.createElement('option');
-        option.value = cls.id;
-        option.textContent = cls.name;
-        classDropdown.appendChild(option);
+    getClasses().then(function(classes) {
+        var classDropdown = document.getElementById('user-class');
+        
+        // 如果没有班级，添加一个提示选项
+        if (classes.length === 0) {
+            var option = document.createElement('option');
+            option.value = '';
+            option.textContent = '请先创建班级';
+            option.disabled = true;
+            classDropdown.appendChild(option);
+            return;
+        }
+        
+        // 添加班级选项
+        classes.forEach(function(cls) {
+            var option = document.createElement('option');
+            option.value = cls.id;
+            option.textContent = cls.name;
+            classDropdown.appendChild(option);
+        });
     });
 }
 
@@ -148,9 +149,10 @@ document.getElementById('user-form').addEventListener('submit', function(e) {
         classId: classId
     };
     
-    saveUser(newUser);
-    // 跳转到用户列表页面
-    window.location.href = 'user.html';
+    saveUser(newUser).then(function() {
+        // 跳转到用户列表页面
+        window.location.href = 'user.html';
+    });
 });
 
 // 页面加载时渲染班级下拉菜单

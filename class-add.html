@@ -63,21 +63,15 @@
 <script src="js/matrix.js"></script>
 
 <script type="text/javascript">
-// 从localStorage获取班级数据
-function getClasses() {
-    var classes = localStorage.getItem('classes');
-    return classes ? JSON.parse(classes) : [];
-}
-
-// 保存班级数据到localStorage
+// 保存班级数据到后端API
 function saveClass(cls) {
-    var classes = getClasses();
-    // 生成新的班级ID
-    var newId = classes.length > 0 ? Math.max(...classes.map(c => c.id)) + 1 : 1;
-    cls.id = newId;
-    cls.createdAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
-    classes.push(cls);
-    localStorage.setItem('classes', JSON.stringify(classes));
+    return fetch('http://localhost:8080/api/classes', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(cls)
+    }).then(response => response.json());
 }
 
 // 表单提交事件
@@ -92,9 +86,10 @@ document.getElementById('class-form').addEventListener('submit', function(e) {
         description: classDescription
     };
     
-    saveClass(newClass);
-    // 跳转到班级列表页面
-    window.location.href = 'class.html';
+    saveClass(newClass).then(function() {
+        // 跳转到班级列表页面
+        window.location.href = 'class.html';
+    });
 });
 </script>
 </body>

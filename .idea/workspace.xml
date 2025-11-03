@@ -13,9 +13,9 @@
   <component name="MarkdownSettingsMigration">
     <option name="stateVersion" value="1" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 8
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8
+}</component>
   <component name="ProjectId" id="34v13YnDLq2yt5kv2LhChs83t34" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -26,9 +26,9 @@
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "codeReviewSummary": "[]",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "dev1",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/AAA-traecnworkplace/adminHtmlTemplate",
+    "last_opened_file_path": "D:/AAA-traecnworkplace/Books-Management-System",
     "nodejs_package_manager_path": "npm",
     "vue.rearranger.settings.migration": "true"
   }
@@ -42,6 +42,8 @@
       <option name="presentableId" value="Default" />
       <updated>1762079033678</updated>
       <workItem from="1762079035011" duration="110000" />
+      <workItem from="1762136936569" duration="11000" />
+      <workItem from="1762137813294" duration="9000" />
     </task>
     <servers />
   </component>

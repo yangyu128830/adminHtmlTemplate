@@ -57,43 +57,43 @@
 <script src="js/matrix.tables.js"></script>
 
 <script type="text/javascript">
-// 从localStorage获取班级数据
+// 从后端API获取班级数据
 function getClasses() {
-    var classes = localStorage.getItem('classes');
-    return classes ? JSON.parse(classes) : [];
+    return fetch('http://localhost:8080/api/classes')
+        .then(response => response.json());
 }
 
 // 渲染班级列表
 function renderClassList() {
-    var classes = getClasses();
-    var classList = document.getElementById('class-list');
-    classList.innerHTML = '';
-    
-    classes.forEach(function(cls) {
-        var row = document.createElement('tr');
-        row.innerHTML = `
-            <td>${cls.id}</td>
-            <td>${cls.name}</td>
-            <td>${cls.description}</td>
-            <td>${cls.createdAt}</td>
-            <td>
-                <a href="class-edit.html?id=${cls.id}" class="btn btn-primary btn-mini">编辑</a>
-                <button class="btn btn-danger btn-mini" onclick="deleteClass(${cls.id})">删除</button>
-            </td>
-        `;
-        classList.appendChild(row);
+    getClasses().then(function(classes) {
+        var classList = document.getElementById('class-list');
+        classList.innerHTML = '';
+        
+        classes.forEach(function(cls) {
+            var row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${cls.id}</td>
+                <td>${cls.name}</td>
+                <td>${cls.description}</td>
+                <td>${cls.createdAt}</td>
+                <td>
+                    <a href="class-edit.html?id=${cls.id}" class="btn btn-primary btn-mini">编辑</a>
+                    <button class="btn btn-danger btn-mini" onclick="deleteClass(${cls.id})">删除</button>
+                </td>
+            `;
+            classList.appendChild(row);
+        });
     });
 }
 
 // 删除班级
 function deleteClass(id) {
     if (confirm('确定要删除这个班级吗？')) {
-        var classes = getClasses();
-        var updatedClasses = classes.filter(function(cls) {
-            return cls.id !== id;
+        fetch(`http://localhost:8080/api/classes/${id}`, {
+            method: 'DELETE'
+        }).then(function() {
+            renderClassList();
         });
-        localStorage.setItem('classes', JSON.stringify(updatedClasses));
-        renderClassList();
     }
 }
 
