@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>添加会员用户</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/matrix-style.css">
+    <link rel="stylesheet" href="css/matrix-media.css">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row-fluid">
+            <div class="span12">
+                <div class="widget-box">
+                    <div class="widget-title">
+                        <h5>添加会员用户</h5>
+                    </div>
+                    <div class="widget-content nopadding">
+                        <form class="form-horizontal" method="post" action="#">
+                            <div class="control-group">
+                                <label class="control-label">用户名</label>
+                                <div class="controls">
+                                    <input type="text" class="span11" placeholder="请输入用户名" required>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">邮箱</label>
+                                <div class="controls">
+                                    <input type="email" class="span11" placeholder="请输入邮箱" required>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">电话</label>
+                                <div class="controls">
+                                    <input type="tel" class="span11" placeholder="请输入电话" required>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">会员等级</label>
+                                <div class="controls">
+                                    <select class="span11" id="memberLevel" required>
+                                        <option value="1">1级会员</option>
+                                        <option value="2" selected>2级会员</option>
+                                        <option value="3">3级会员</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">积分</label>
+                                <div class="controls">
+                                    <input type="number" class="span11" id="points" value="300" readonly>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">注册时间</label>
+                                <div class="controls">
+                                    <input type="date" class="span11" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">添加</button>
+                                <a href="member-list.html" class="btn btn-danger">取消</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/jquery.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/matrix.js"></script>
+    <script>
+        // 根据会员等级自动设置积分
+        document.getElementById('memberLevel').addEventListener('change', function() {
+            const level = parseInt(this.value);
+            let points = 0;
+            
+            switch(level) {
+                case 1:
+                    points = 100;
+                    break;
+                case 2:
+                    points = 300;
+                    break;
+                case 3:
+                    points = 500;
+                    break;
+            }
+            
+            document.getElementById('points').value = points;
+        });
+    </script>
+</body>
+</html>

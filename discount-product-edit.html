@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>编辑会员优惠商品</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/matrix-style.css">
+    <link rel="stylesheet" href="css/matrix-media.css">
+    <link href="font-awesome/css/font-awesome.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row-fluid">
+            <div class="span12">
+                <div class="widget-box">
+                    <div class="widget-title">
+                        <h5>编辑会员优惠商品</h5>
+                    </div>
+                    <div class="widget-content nopadding">
+                        <form class="form-horizontal" method="post" action="#">
+                            <div class="control-group">
+                                <label class="control-label">ID</label>
+                                <div class="controls">
+                                    <input type="text" class="span11" value="1" readonly>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">商品名称</label>
+                                <div class="controls">
+                                    <input type="text" class="span11" value="基础会员专享商品" required>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">原价</label>
+                                <div class="controls">
+                                    <input type="number" class="span11" step="0.01" value="100.00" required>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">会员价</label>
+                                <div class="controls">
+                                    <input type="number" class="span11" step="0.01" value="90.00" required>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">适用会员等级</label>
+                                <div class="controls">
+                                    <select class="span11" required>
+                                        <option value="1" selected>1级会员</option>
+                                        <option value="2">2级会员</option>
+                                        <option value="3">3级会员</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">商品描述</label>
+                                <div class="controls">
+                                    <textarea class="span11" rows="5" required>这是1级会员专享的优惠商品</textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">保存</button>
+                                <a href="discount-product-list.html" class="btn btn-danger">取消</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/jquery.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/matrix.js"></script>
+</body>
+</html>
